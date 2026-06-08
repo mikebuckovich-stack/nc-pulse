@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NC-Pulse · ESO Partner Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:       #0D1B3E;
+    --navy-mid:   #162347;
+    --navy-light: #1E3060;
+    --green:      #1A7A4A;
+    --green-mid:  #15623B;
+    --green-light:#22A862;
+    --orange:     #C45B1E;
+    --orange-light:#E07035;
+    --red:        #8B1A1A;
+    --white:      #FFFFFF;
+    --off-white:  #F7F6F2;
+    --text-muted: #8A8C94;
+    --border:     rgba(255,255,255,0.12);
+    --border-dark: rgba(13,27,62,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(26,122,74,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(196,91,30,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(22,35,71,0.6) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 3rem;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+  }
+
+  .accent-bar {
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--green) 0%, var(--orange) 60%, var(--red) 100%);
+    border-radius: 2px;
+    margin-bottom: 2.5rem;
+  }
+
+  .survey-headline {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+
+  .survey-headline em {
+    font-style: italic;
+    color: var(--green-light);
+  }
+
+  .survey-subhead {
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 2.5rem;
+    max-width: 560px;
+  }
+
+  .question-block {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(8px);
+  }
+
+  .question-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+  }
+
+  .q-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--white);
+  }
+
+  .q-hint {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  /* === LIKERT SCALE (Q1) === */
+  .scale-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .scale-pips {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .scale-pip-label {
+    width: 32px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .likert-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    transition: background 0.12s ease;
+  }
+
+  .likert-row:last-child { border-bottom: none; }
+  .likert-row:hover { background: rgba(255,255,255,0.03); }
+
+  .likert-text {
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .likert-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .likert-dot-wrap {
+    position: relative;
+  }
+
+  .likert-dot-wrap input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .likert-dot-wrap label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+
+  .likert-dot-wrap label:hover {
+    border-color: rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.07);
+  }
+
+  .likert-dot-wrap input:checked + label { color: white; font-weight: 700; }
+
+  .likert-dot-wrap.d1 input:checked + label { background: #185FA5; border-color: #378ADD; }
+  .likert-dot-wrap.d2 input:checked + label { background: #0F6E56; border-color: #1D9E75; }
+  .likert-dot-wrap.d3 input:checked + label { background: var(--green);  border-color: var(--green-light); }
+  .likert-dot-wrap.d4 input:checked + label { background: #854F0B; border-color: #EF9F27; }
+  .likert-dot-wrap.d5 input:checked + label { background: var(--orange); border-color: var(--orange-light); }
+
+  .scale-legend {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 0 4px;
+  }
+
+  .scale-legend span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* === CHECKBOX GRID (Q2) === */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .checkbox-grid { grid-template-columns: 1fr; }
+  }
+
+  .checkbox-item { position: relative; }
+
+  .checkbox-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .checkbox-item label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.75);
+    user-select: none;
+    min-height: 52px;
+  }
+
+  .checkbox-item label:hover {
+    border-color: rgba(26,122,74,0.5);
+    background: rgba(26,122,74,0.08);
+    color: rgba(255,255,255,0.95);
+  }
+
+  .checkbox-item input:checked + label {
+    border-color: var(--green-light);
+    background: rgba(26,122,74,0.15);
+    color: var(--white);
+  }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  .checkbox-item input:checked + label .check-box {
+    background: var(--green-light);
+    border-color: var(--green-light);
+  }
+
+  .checkbox-item input:checked + label .check-box::after {
+    content: '';
+    display: block;
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  /* === FORM FIELDS === */
+  .field-wrap { margin-bottom: 1rem; }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]::placeholder,
+  input[type="email"]::placeholder,
+  textarea::placeholder { color: rgba(255,255,255,0.3); }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  textarea:focus {
+    border-color: var(--green-light);
+    background: rgba(26,122,74,0.08);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.6;
+  }
+
+  /* === SUBMIT === */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .submit-note {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.5;
+    max-width: 260px;
+  }
+
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.01em;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(26,122,74,0.35);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn::after { content: '→'; font-size: 16px; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* === SUCCESS === */
+  .success-card {
+    display: none;
+    background: rgba(26,122,74,0.12);
+    border: 1px solid rgba(34,168,98,0.35);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .success-card.visible { display: block; }
+
+  .success-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 24px;
+  }
+
+  .success-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: white;
+    margin-bottom: 0.6rem;
+  }
+
+  .success-body {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.65;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  /* === FOOTER === */
+  .survey-footer {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-brand strong { color: rgba(255,255,255,0.55); font-weight: 600; }
+
+  .footer-link {
+    font-size: 12.5px;
+    color: rgba(26,168,98,0.7);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .footer-link:hover { color: var(--green-light); }
+
+  .question-block.accent-q3 {
+    border-color: rgba(196,91,30,0.3);
+    background: rgba(196,91,30,0.05);
+  }
+
+  .accent-q3 .q-number { background: var(--orange); }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <div class="brand-bar">
+    <div class="brand-mark">N</div>
+    <div class="brand-name">NC-Pulse · ESO Partners Survey</div>
+  </div>
+
+  <div class="accent-bar"></div>
+
+  <h1 class="survey-headline">You know the pain.<br><em>Help us name it.</em></h1>
+  <p class="survey-subhead">We've identified ten friction points across NC's entrepreneurial support landscape. Rate how hard each one hits in your county — and tell us what we may have missed.</p>
+
+  <form id="eso-survey" action="https://formspree.io/f/xkoajazg" method="POST">
+
+    <!-- COUNTY / ORG -->
+    <div class="question-block">
+      <div class="field-wrap">
+        <label class="field-label" for="county">Your county or region</label>
+        <input type="text" id="county" name="county" placeholder="e.g. Forsyth, Robeson, Anson…" autocomplete="off">
+      </div>
+      <div class="field-wrap" style="margin-top:1rem; margin-bottom:0;">
+        <label class="field-label" for="org">Your organization (optional)</label>
+        <input type="text" id="org" name="organization" placeholder="ESO, chamber, economic development office…">
+      </div>
+    </div>
+
+    <!-- Q1 — LIKERT -->
+    <div class="question-block">
+      <div class="question-label">
+        <div class="q-number">1</div>
+        <div>
+          <div class="q-text">Which of these pain points hits hardest in your county?</div>
+          <div class="q-hint">Rate each on a scale of 1 (least) to 5 (most)</div>
+        </div>
+      </div>
+
+      <div class="scale-header">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.3);">Pain point</span>
+        <div class="scale-pips">
+          <span class="scale-pip-label">1</span>
+          <span class="scale-pip-label">2</span>
+          <span class="scale-pip-label">3</span>
+          <span class="scale-pip-label">4</span>
+          <span class="scale-pip-label">5</span>
+        </div>
+      </div>
+
+      <!-- Row macro: each pain point gets its own radio group -->
+
+      <div class="likert-row">
+        <span class="likert-text">Founders aren't found in time</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_timing" id="q1_timing_1" value="1"><label for="q1_timing_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_timing" id="q1_timing_2" value="2"><label for="q1_timing_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_timing" id="q1_timing_3" value="3"><label for="q1_timing_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_timing" id="q1_timing_4" value="4"><label for="q1_timing_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_timing" id="q1_timing_5" value="5"><label for="q1_timing_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">Resources aren't known — founders don't know orgs like yours exist</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_awareness" id="q1_awareness_1" value="1"><label for="q1_awareness_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_awareness" id="q1_awareness_2" value="2"><label for="q1_awareness_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_awareness" id="q1_awareness_3" value="3"><label for="q1_awareness_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_awareness" id="q1_awareness_4" value="4"><label for="q1_awareness_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_awareness" id="q1_awareness_5" value="5"><label for="q1_awareness_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">No reliable pipeline into programs</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_pipeline" id="q1_pipeline_1" value="1"><label for="q1_pipeline_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_pipeline" id="q1_pipeline_2" value="2"><label for="q1_pipeline_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_pipeline" id="q1_pipeline_3" value="3"><label for="q1_pipeline_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_pipeline" id="q1_pipeline_4" value="4"><label for="q1_pipeline_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_pipeline" id="q1_pipeline_5" value="5"><label for="q1_pipeline_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">No system for tracking founders after they leave your orbit</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_tracking" id="q1_tracking_1" value="1"><label for="q1_tracking_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_tracking" id="q1_tracking_2" value="2"><label for="q1_tracking_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_tracking" id="q1_tracking_3" value="3"><label for="q1_tracking_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_tracking" id="q1_tracking_4" value="4"><label for="q1_tracking_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_tracking" id="q1_tracking_5" value="5"><label for="q1_tracking_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">No way to show funders the ROI on your work</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_roi" id="q1_roi_1" value="1"><label for="q1_roi_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_roi" id="q1_roi_2" value="2"><label for="q1_roi_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_roi" id="q1_roi_3" value="3"><label for="q1_roi_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_roi" id="q1_roi_4" value="4"><label for="q1_roi_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_roi" id="q1_roi_5" value="5"><label for="q1_roi_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">Capital — for founders and your own organization</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_capital" id="q1_capital_1" value="1"><label for="q1_capital_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_capital" id="q1_capital_2" value="2"><label for="q1_capital_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_capital" id="q1_capital_3" value="3"><label for="q1_capital_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_capital" id="q1_capital_4" value="4"><label for="q1_capital_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_capital" id="q1_capital_5" value="5"><label for="q1_capital_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">Understaffed teams asked to do more with less</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_staffing" id="q1_staffing_1" value="1"><label for="q1_staffing_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_staffing" id="q1_staffing_2" value="2"><label for="q1_staffing_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_staffing" id="q1_staffing_3" value="3"><label for="q1_staffing_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_staffing" id="q1_staffing_4" value="4"><label for="q1_staffing_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_staffing" id="q1_staffing_5" value="5"><label for="q1_staffing_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">No mentors nearby in rural counties</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_mentors" id="q1_mentors_1" value="1"><label for="q1_mentors_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_mentors" id="q1_mentors_2" value="2"><label for="q1_mentors_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_mentors" id="q1_mentors_3" value="3"><label for="q1_mentors_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_mentors" id="q1_mentors_4" value="4"><label for="q1_mentors_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_mentors" id="q1_mentors_5" value="5"><label for="q1_mentors_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">Founders who don't call themselves entrepreneurs — never self-select in</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_identity" id="q1_identity_1" value="1"><label for="q1_identity_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_identity" id="q1_identity_2" value="2"><label for="q1_identity_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_identity" id="q1_identity_3" value="3"><label for="q1_identity_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_identity" id="q1_identity_4" value="4"><label for="q1_identity_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_identity" id="q1_identity_5" value="5"><label for="q1_identity_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="likert-row">
+        <span class="likert-text">Physical and digital infrastructure gaps</span>
+        <div class="likert-dots">
+          <div class="likert-dot-wrap d1"><input type="radio" name="q1_infra" id="q1_infra_1" value="1"><label for="q1_infra_1">1</label></div>
+          <div class="likert-dot-wrap d2"><input type="radio" name="q1_infra" id="q1_infra_2" value="2"><label for="q1_infra_2">2</label></div>
+          <div class="likert-dot-wrap d3"><input type="radio" name="q1_infra" id="q1_infra_3" value="3"><label for="q1_infra_3">3</label></div>
+          <div class="likert-dot-wrap d4"><input type="radio" name="q1_infra" id="q1_infra_4" value="4"><label for="q1_infra_4">4</label></div>
+          <div class="likert-dot-wrap d5"><input type="radio" name="q1_infra" id="q1_infra_5" value="5"><label for="q1_infra_5">5</label></div>
+        </div>
+      </div>
+
+      <div class="scale-legend">
+        <span>1 — Least impact</span>
+        <span>5 — Most impact</span>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-block">
+      <div class="question-label">
+        <div class="q-number">2</div>
+        <div>
+          <div class="q-text">Which of these do you think a platform could actually fix?</div>
+          <div class="q-hint">Select all that apply</div>
+        </div>
+      </div>
+
+      <div class="checkbox-grid">
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_a" name="platform_can_fix[]" value="Founders aren't found in time">
+          <label for="q2_a"><span class="check-box"></span>Founders aren't found in time</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_b" name="platform_can_fix[]" value="Resources aren't known to founders">
+          <label for="q2_b"><span class="check-box"></span>Resources aren't known to founders</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_c" name="platform_can_fix[]" value="No reliable pipeline into programs">
+          <label for="q2_c"><span class="check-box"></span>No reliable pipeline into programs</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_d" name="platform_can_fix[]" value="No tracking after founders leave">
+          <label for="q2_d"><span class="check-box"></span>No tracking after founders leave</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_e" name="platform_can_fix[]" value="Can't show funders our ROI">
+          <label for="q2_e"><span class="check-box"></span>Can't show funders our ROI</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_f" name="platform_can_fix[]" value="Capital — for founders and our own organization">
+          <label for="q2_f"><span class="check-box"></span>Capital — for founders and for us</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_g" name="platform_can_fix[]" value="Understaffed — more with less">
+          <label for="q2_g"><span class="check-box"></span>Understaffed — more with less</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_h" name="platform_can_fix[]" value="No mentors nearby (rural gap)">
+          <label for="q2_h"><span class="check-box"></span>No mentors nearby (rural gap)</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_i" name="platform_can_fix[]" value="Founders who don't self-identify">
+          <label for="q2_i"><span class="check-box"></span>Founders who don't self-identify</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input type="checkbox" id="q2_j" name="platform_can_fix[]" value="Physical and digital infrastructure gaps">
+          <label for="q2_j"><span class="check-box"></span>Physical &amp; digital infrastructure gaps</label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-block accent-q3">
+      <div class="question-label">
+        <div class="q-number">3</div>
+        <div>
+          <div class="q-text">What's missing from our list?</div>
+          <div class="q-hint">This is the one we really want to hear. Be blunt.</div>
+        </div>
+      </div>
+      <textarea
+        name="missing_pain_points"
+        id="missing"
+        placeholder="Tell us what we got wrong, what we missed, or what keeps you up at night that isn't on this list…"
+      ></textarea>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="question-block" style="padding: 1.5rem 2rem;">
+      <div class="field-wrap" style="margin-bottom:0;">
+        <label class="field-label" for="email">Your email — if you'd like a follow-up (optional)</label>
+        <input type="email" id="email" name="email" placeholder="you@yourorg.org">
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-row">
+      <p class="submit-note">Responses go directly to the NC-Pulse team at Vision to Venture. No spam, ever.</p>
+      <button type="submit" class="submit-btn" id="submit-btn">Submit response</button>
+    </div>
+
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success-card" id="success-card">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Thank you.</div>
+    <p class="success-body">Your response has been recorded. The NC-Pulse team reviews every submission — this is exactly how we make sure we're solving the right problems.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="survey-footer">
+    <div class="footer-brand"><strong>NC-Pulse</strong> · Vision to Venture · Winston-Salem, NC</div>
+    <a href="https://ncpulse.org" class="footer-link">ncpulse.org</a>
+  </div>
+
+</div>
+
+<script>
+  const form = document.getElementById('eso-survey');
+  const btn  = document.getElementById('submit-btn');
+  const card = document.getElementById('success-card');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        form.style.display = 'none';
+        card.classList.add('visible');
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Submit response';
+        alert('Something went wrong. Please try again or email us at community@visiontoventure.org');
+      }
+    } catch(err) {
+      btn.disabled = false;
+      btn.textContent = 'Submit response';
+      alert('Network error. Please check your connection and try again.');
+    }
+  });
+</script>
+
+</body>
+</html>
